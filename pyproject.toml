@@ -19,5 +19,12 @@ classifiers = [
 [project.scripts]
 media-remix-pipeline = "media_remix_pipeline.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+packages = ["media_remix_pipeline", "media_remix_pipeline.config"]
+
+[tool.setuptools.package-dir]
+"" = "src"
+"media_remix_pipeline.config" = "config"
+
+[tool.setuptools.package-data]
+"media_remix_pipeline.config" = ["*.json"]

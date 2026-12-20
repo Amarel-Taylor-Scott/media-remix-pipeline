@@ -222,6 +222,9 @@ def resolve_config_dir(config_dir: str | Path | None = None) -> Path:
     if env_val:
         return Path(env_val).resolve()
     package_dir = Path(__file__).resolve().parent
+    pkg_candidate = package_dir / "config"
+    if (pkg_candidate / GRID_FILENAME).is_file():
+        return pkg_candidate
     src_dir = package_dir.parent
     repo_root = src_dir.parent
     return repo_root / "config"

@@ -113,10 +113,11 @@ def check_disk_space(
 
 def _escape_filter_path(path: str | Path) -> str:
     raw = str(Path(path).resolve())
+    level1 = raw.replace("\\", "\\\\").replace("'", "\\'").replace(":", "\\:")
     return (
-        raw.replace("\\", "\\\\")
+        level1.replace("\\", "\\\\")
+        .replace("'", "\\'")
         .replace(":", "\\:")
-        .replace("'", "\\'\\\\''")
         .replace(",", "\\,")
         .replace(";", "\\;")
         .replace("[", "\\[")
@@ -291,8 +292,9 @@ def _build_graph_and_inputs(
                 )
             else:
                 filter_parts.append(
-                    f"[{idx}:a]aresample={sr},aformat=sample_fmts=fltp:channel_layouts={layout},"
-                    f"volume={clip.gain_db}dB,atrim=0:{dur},asetpts=PTS-STARTPTS[{a_final}]"
+                    f"[{idx}:a]atrim=0:{dur},asetpts=PTS-STARTPTS,"
+                    f"aresample={sr},aformat=sample_fmts=fltp:channel_layouts={layout},"
+                    f"volume={clip.gain_db}dB[{a_final}]"
                 )
         else:
             filter_parts.append(
@@ -370,7 +372,7 @@ def _build_graph_and_inputs(
         if manifest.burn_captions and ass_path is not None:
             sub_filter = str(config.ffmpeg["subtitle_filter_name"])
             escaped = _escape_filter_path(ass_path)
-            filter_parts.append(f"[{curr_v}]{sub_filter}=filename='{escaped}'[v_sub]")
+            filter_parts.append(f"[{curr_v}]{sub_filter}=filename={escaped}[v_sub]")
             curr_v = "v_sub"
 
     if audio_bed is not None:
@@ -406,10 +408,10 @@ def _build_graph_and_inputs(
                 ]
             )
             filter_parts.append(
-                f"[{input_cursor}:a]aresample={sr},aformat=sample_fmts=fltp:channel_layouts={layout},"
-                f"volume={bed_gain}dB,atrim=0:{bed_dur},"
-                f"afade=t=in:st=0:d={fade_sec},afade=t=out:st={fade_out_st}:d={fade_sec},"
-                f"asetpts=PTS-STARTPTS[bed_a]"
+                f"[{input_cursor}:a]atrim=0:{bed_dur},asetpts=PTS-STARTPTS,"
+                f"aresample={sr},aformat=sample_fmts=fltp:channel_layouts={layout},"
+                f"volume={bed_gain}dB,"
+                f"afade=t=in:st=0:d={fade_sec},afade=t=out:st={fade_out_st}:d={fade_sec}[bed_a]"
             )
         filter_parts.append(
             f"[{curr_a}][bed_a]amix=inputs={two_inputs}:duration=first:"

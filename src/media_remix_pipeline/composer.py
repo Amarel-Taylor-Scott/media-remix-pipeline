@@ -116,7 +116,9 @@ def _escape_filter_path(path: str | Path) -> str:
     return (
         raw.replace("\\", "\\\\")
         .replace(":", "\\:")
-        .replace("'", "\\'")
+        .replace("'", "\\'\\\\''")
+        .replace(",", "\\,")
+        .replace(";", "\\;")
         .replace("[", "\\[")
         .replace("]", "\\]")
     )
@@ -125,7 +127,7 @@ def _escape_filter_path(path: str | Path) -> str:
 def _probe_has_audio(media_path: str | Path, config: RemixConfig) -> bool:
     target = Path(media_path)
     if not target.is_file():
-        return True
+        return False
     timeout = int(config.ffmpeg["ffprobe_timeout_sec"])
     argv = [
         "ffprobe",
@@ -141,11 +143,11 @@ def _probe_has_audio(media_path: str | Path, config: RemixConfig) -> bool:
     ]
     proc = subprocess.run(argv, capture_output=True, timeout=timeout, check=False)
     if proc.returncode != 0:
-        return True
+        return False
     try:
         data = json.loads(proc.stdout.decode("utf-8"))
     except ValueError:
-        return True
+        return False
     streams = data.get("streams", [])
     return isinstance(streams, list) and len(streams) > 0
 

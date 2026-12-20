@@ -1,0 +1,234 @@
+{
+  "schema_id": "media_delivery_profiles_v1",
+  "default_profile_id": "portrait_short_9x16",
+  "profiles": {
+    "portrait_short_9x16": {
+      "profile_id": "portrait_short_9x16",
+      "label": "Vertical Short 9:16",
+      "width": 1080,
+      "height": 1920,
+      "aspect_ratio_num": 9,
+      "aspect_ratio_den": 16,
+      "fps": 30.0,
+      "min_duration_sec": 3.0,
+      "max_duration_sec": 180.0,
+      "safe_zone": {
+        "top_margin_ratio": 0.08,
+        "bottom_margin_ratio": 0.18,
+        "left_margin_ratio": 0.06,
+        "right_margin_ratio": 0.14
+      },
+      "primary_subject_band": {
+        "top_ratio": 0.08,
+        "bottom_ratio": 0.68
+      },
+      "caption_band": {
+        "top_ratio": 0.70,
+        "bottom_ratio": 0.82,
+        "left_ratio": 0.06,
+        "right_ratio": 0.86
+      },
+      "loudness_target_lufs": -14.0,
+      "loudness_tolerance_lu": 1.5,
+      "true_peak_max_dbtp": -1.0,
+      "lra_target_lu": 11.0,
+      "video_crf": 20,
+      "audio_bitrate_kbps": 192,
+      "video_codec": "libx264",
+      "audio_codec": "aac",
+      "pix_fmt": "yuv420p",
+      "default_reframe_mode": "blurred_pad_card",
+      "allowed_reframe_modes": ["crop_center", "blurred_pad_card", "split_stack"]
+    },
+    "portrait_feed_4x5": {
+      "profile_id": "portrait_feed_4x5",
+      "label": "Vertical Feed 4:5",
+      "width": 1080,
+      "height": 1350,
+      "aspect_ratio_num": 4,
+      "aspect_ratio_den": 5,
+      "fps": 30.0,
+      "min_duration_sec": 1.0,
+      "max_duration_sec": 300.0,
+      "safe_zone": {
+        "top_margin_ratio": 0.06,
+        "bottom_margin_ratio": 0.10,
+        "left_margin_ratio": 0.05,
+        "right_margin_ratio": 0.05
+      },
+      "primary_subject_band": {
+        "top_ratio": 0.06,
+        "bottom_ratio": 0.74
+      },
+      "caption_band": {
+        "top_ratio": 0.76,
+        "bottom_ratio": 0.89,
+        "left_ratio": 0.05,
+        "right_ratio": 0.95
+      },
+      "loudness_target_lufs": -14.0,
+      "loudness_tolerance_lu": 1.5,
+      "true_peak_max_dbtp": -1.0,
+      "lra_target_lu": 11.0,
+      "video_crf": 20,
+      "audio_bitrate_kbps": 192,
+      "video_codec": "libx264",
+      "audio_codec": "aac",
+      "pix_fmt": "yuv420p",
+      "default_reframe_mode": "blurred_pad_card",
+      "allowed_reframe_modes": ["crop_center", "blurred_pad_card", "split_stack"]
+    },
+    "square_feed_1x1": {
+      "profile_id": "square_feed_1x1",
+      "label": "Square Feed 1:1",
+      "width": 1080,
+      "height": 1080,
+      "aspect_ratio_num": 1,
+      "aspect_ratio_den": 1,
+      "fps": 30.0,
+      "min_duration_sec": 1.0,
+      "max_duration_sec": 300.0,
+      "safe_zone": {
+        "top_margin_ratio": 0.05,
+        "bottom_margin_ratio": 0.08,
+        "left_margin_ratio": 0.05,
+        "right_margin_ratio": 0.05
+      },
+      "primary_subject_band": {
+        "top_ratio": 0.05,
+        "bottom_ratio": 0.74
+      },
+      "caption_band": {
+        "top_ratio": 0.76,
+        "bottom_ratio": 0.91,
+        "left_ratio": 0.05,
+        "right_ratio": 0.95
+      },
+      "loudness_target_lufs": -14.0,
+      "loudness_tolerance_lu": 1.5,
+      "true_peak_max_dbtp": -1.0,
+      "lra_target_lu": 11.0,
+      "video_crf": 20,
+      "audio_bitrate_kbps": 192,
+      "video_codec": "libx264",
+      "audio_codec": "aac",
+      "pix_fmt": "yuv420p",
+      "default_reframe_mode": "crop_center",
+      "allowed_reframe_modes": ["crop_center", "blurred_pad_card", "split_stack"]
+    },
+    "landscape_standard_16x9": {
+      "profile_id": "landscape_standard_16x9",
+      "label": "Landscape Standard 16:9",
+      "width": 1920,
+      "height": 1080,
+      "aspect_ratio_num": 16,
+      "aspect_ratio_den": 9,
+      "fps": 30.0,
+      "min_duration_sec": 1.0,
+      "max_duration_sec": 7200.0,
+      "safe_zone": {
+        "top_margin_ratio": 0.05,
+        "bottom_margin_ratio": 0.07,
+        "left_margin_ratio": 0.05,
+        "right_margin_ratio": 0.05
+      },
+      "primary_subject_band": {
+        "top_ratio": 0.05,
+        "bottom_ratio": 0.74
+      },
+      "caption_band": {
+        "top_ratio": 0.76,
+        "bottom_ratio": 0.92,
+        "left_ratio": 0.05,
+        "right_ratio": 0.95
+      },
+      "loudness_target_lufs": -14.0,
+      "loudness_tolerance_lu": 1.5,
+      "true_peak_max_dbtp": -1.0,
+      "lra_target_lu": 11.0,
+      "video_crf": 19,
+      "audio_bitrate_kbps": 192,
+      "video_codec": "libx264",
+      "audio_codec": "aac",
+      "pix_fmt": "yuv420p",
+      "default_reframe_mode": "crop_center",
+      "allowed_reframe_modes": ["crop_center", "blurred_pad_card", "split_stack"]
+    },
+    "landscape_cinema_21x9": {
+      "profile_id": "landscape_cinema_21x9",
+      "label": "Landscape Wide 21:9",
+      "width": 2520,
+      "height": 1080,
+      "aspect_ratio_num": 21,
+      "aspect_ratio_den": 9,
+      "fps": 24.0,
+      "min_duration_sec": 1.0,
+      "max_duration_sec": 7200.0,
+      "safe_zone": {
+        "top_margin_ratio": 0.05,
+        "bottom_margin_ratio": 0.07,
+        "left_margin_ratio": 0.06,
+        "right_margin_ratio": 0.06
+      },
+      "primary_subject_band": {
+        "top_ratio": 0.05,
+        "bottom_ratio": 0.74
+      },
+      "caption_band": {
+        "top_ratio": 0.76,
+        "bottom_ratio": 0.92,
+        "left_ratio": 0.06,
+        "right_ratio": 0.94
+      },
+      "loudness_target_lufs": -16.0,
+      "loudness_tolerance_lu": 1.5,
+      "true_peak_max_dbtp": -1.0,
+      "lra_target_lu": 12.0,
+      "video_crf": 18,
+      "audio_bitrate_kbps": 256,
+      "video_codec": "libx264",
+      "audio_codec": "aac",
+      "pix_fmt": "yuv420p",
+      "default_reframe_mode": "crop_center",
+      "allowed_reframe_modes": ["crop_center", "blurred_pad_card", "split_stack"]
+    },
+    "compact_preview_9x16": {
+      "profile_id": "compact_preview_9x16",
+      "label": "Compact Preview 9:16",
+      "width": 180,
+      "height": 320,
+      "aspect_ratio_num": 9,
+      "aspect_ratio_den": 16,
+      "fps": 15.0,
+      "min_duration_sec": 1.0,
+      "max_duration_sec": 180.0,
+      "safe_zone": {
+        "top_margin_ratio": 0.08,
+        "bottom_margin_ratio": 0.18,
+        "left_margin_ratio": 0.06,
+        "right_margin_ratio": 0.14
+      },
+      "primary_subject_band": {
+        "top_ratio": 0.08,
+        "bottom_ratio": 0.68
+      },
+      "caption_band": {
+        "top_ratio": 0.70,
+        "bottom_ratio": 0.82,
+        "left_ratio": 0.06,
+        "right_ratio": 0.86
+      },
+      "loudness_target_lufs": -14.0,
+      "loudness_tolerance_lu": 1.5,
+      "true_peak_max_dbtp": -1.0,
+      "lra_target_lu": 11.0,
+      "video_crf": 24,
+      "audio_bitrate_kbps": 128,
+      "video_codec": "libx264",
+      "audio_codec": "aac",
+      "pix_fmt": "yuv420p",
+      "default_reframe_mode": "blurred_pad_card",
+      "allowed_reframe_modes": ["crop_center", "blurred_pad_card", "split_stack"]
+    }
+  }
+}

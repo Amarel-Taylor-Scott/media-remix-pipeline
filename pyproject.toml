@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "media-remix-pipeline"
+version = "0.1.0"
+description = "Rights-gated, grid-configured, deterministic local FFmpeg media remix, beat-sync, reframe, caption, and QC pipeline."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Taylor Amarel" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Multimedia :: Video",
+]
+
+[project.scripts]
+media-remix-pipeline = "media_remix_pipeline.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

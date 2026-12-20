@@ -1,0 +1,333 @@
+{
+  "schema_id": "media_remix_grid_v1",
+  "generation": 1,
+  "active_cell_id": "cell_balanced_local_v1",
+  "lifecycle_order": [
+    "represented",
+    "applicable",
+    "proposed",
+    "dispatched",
+    "evaluated",
+    "verified",
+    "promoted"
+  ],
+  "axes": {
+    "beat_decode_sample_rate_hz": {
+      "kind": "choice",
+      "choices": [11025, 16000, 22050, 44100],
+      "default": 22050
+    },
+    "beat_window_ms": {
+      "kind": "integer_range",
+      "low": 10,
+      "high": 200,
+      "step": 5,
+      "default": 40
+    },
+    "beat_hop_ms": {
+      "kind": "integer_range",
+      "low": 5,
+      "high": 100,
+      "step": 5,
+      "default": 20
+    },
+    "beat_adaptive_multiplier": {
+      "kind": "float_range",
+      "low": 1.1,
+      "high": 4.0,
+      "default": 1.45
+    },
+    "beat_min_gap_sec": {
+      "kind": "float_range",
+      "low": 0.12,
+      "high": 1.0,
+      "default": 0.25
+    },
+    "beat_snap_tolerance_sec": {
+      "kind": "float_range",
+      "low": 0.02,
+      "high": 0.5,
+      "default": 0.18
+    },
+    "video_preset": {
+      "kind": "choice",
+      "choices": ["ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow"],
+      "default": "veryfast"
+    },
+    "loudnorm_mode": {
+      "kind": "choice",
+      "choices": ["two_pass", "single_pass"],
+      "default": "two_pass"
+    },
+    "blur_luma_radius": {
+      "kind": "integer_range",
+      "low": 4,
+      "high": 48,
+      "step": 2,
+      "default": 20
+    },
+    "blur_luma_power": {
+      "kind": "integer_range",
+      "low": 1,
+      "high": 5,
+      "step": 1,
+      "default": 2
+    },
+    "contact_sheet_cols": {
+      "kind": "integer_range",
+      "low": 2,
+      "high": 8,
+      "step": 1,
+      "default": 3
+    },
+    "contact_sheet_rows": {
+      "kind": "integer_range",
+      "low": 1,
+      "high": 6,
+      "step": 1,
+      "default": 2
+    },
+    "disk_min_free_mib": {
+      "kind": "integer_range",
+      "low": 64,
+      "high": 8192,
+      "step": 64,
+      "default": 256
+    },
+    "ffmpeg_timeout_sec": {
+      "kind": "integer_range",
+      "low": 30,
+      "high": 1800,
+      "step": 30,
+      "default": 300
+    },
+    "enable_faststart": {
+      "kind": "boolean",
+      "default": true
+    }
+  },
+  "constraints": [
+    {
+      "id": "hop_lte_window",
+      "left": "beat_hop_ms",
+      "op": "lte",
+      "right": "beat_window_ms"
+    }
+  ],
+  "cells": {
+    "cell_balanced_local_v1": {
+      "status": "promoted",
+      "notes": "Verified baseline cell for deterministic local FFmpeg remixing.",
+      "values": {
+        "beat_decode_sample_rate_hz": 22050,
+        "beat_window_ms": 40,
+        "beat_hop_ms": 20,
+        "beat_adaptive_multiplier": 1.45,
+        "beat_min_gap_sec": 0.25,
+        "beat_snap_tolerance_sec": 0.18,
+        "video_preset": "veryfast",
+        "loudnorm_mode": "two_pass",
+        "blur_luma_radius": 20,
+        "blur_luma_power": 2,
+        "contact_sheet_cols": 3,
+        "contact_sheet_rows": 2,
+        "disk_min_free_mib": 256,
+        "ffmpeg_timeout_sec": 300,
+        "enable_faststart": true
+      }
+    },
+    "cell_fast_preview_v1": {
+      "status": "verified",
+      "notes": "Fast local draft cell optimized for low CPU turnaround.",
+      "values": {
+        "beat_decode_sample_rate_hz": 16000,
+        "beat_window_ms": 50,
+        "beat_hop_ms": 25,
+        "beat_adaptive_multiplier": 1.5,
+        "beat_min_gap_sec": 0.28,
+        "beat_snap_tolerance_sec": 0.2,
+        "video_preset": "ultrafast",
+        "loudnorm_mode": "single_pass",
+        "blur_luma_radius": 12,
+        "blur_luma_power": 1,
+        "contact_sheet_cols": 2,
+        "contact_sheet_rows": 2,
+        "disk_min_free_mib": 128,
+        "ffmpeg_timeout_sec": 120,
+        "enable_faststart": true
+      }
+    }
+  },
+  "ledger": [
+    {
+      "cell_id": "cell_balanced_local_v1",
+      "stage": "represented",
+      "evidence": "Declared in remix_grid_v1 generation 1."
+    },
+    {
+      "cell_id": "cell_balanced_local_v1",
+      "stage": "verified",
+      "evidence": "Bound parameters pass cross-axis constraints."
+    },
+    {
+      "cell_id": "cell_balanced_local_v1",
+      "stage": "promoted",
+      "evidence": "Active default configuration cell."
+    }
+  ],
+  "primitives": {
+    "math": {
+      "even_divisor": 2,
+      "midpoint_divisor": 2,
+      "half": 0.5,
+      "percent_scale": 100.0,
+      "centiseconds_per_sec": 100,
+      "ms_per_sec": 1000,
+      "seconds_per_minute": 60,
+      "seconds_per_hour": 3600,
+      "bytes_per_mib": 1048576,
+      "bits_per_byte": 8,
+      "kilobit_scale": 1000,
+      "decimal_precision": 4,
+      "time_precision": 3,
+      "aspect_epsilon": 0.002,
+      "time_epsilon": 0.0005,
+      "min_positive_duration_sec": 0.04,
+      "db_log_factor": 20.0,
+      "audio_fade_default_sec": 0.25,
+      "max_focus_ratio": 1.0,
+      "min_focus_ratio": 0.0
+    },
+    "audio": {
+      "output_sample_rate_hz": 48000,
+      "output_channels": 2,
+      "output_channel_layout": "stereo",
+      "max_int16_magnitude": 32768.0,
+      "local_avg_radius_frames": 8,
+      "min_onset_energy": 0.008,
+      "min_bpm": 50.0,
+      "max_bpm": 220.0,
+      "bpm_histogram_bin_width": 2.0,
+      "bed_default_gain_db": -16.0,
+      "dropout_transition_sec": 0.0,
+      "min_segment_after_snap_sec": 0.2,
+      "loudness_floor_lufs": -70.0
+    },
+    "broll": {
+      "overlap_epsilon_sec": 0.001,
+      "min_cutaway_duration_sec": 0.1,
+      "max_cutaway_duration_sec": 30.0,
+      "min_gap_sec": 0.0
+    },
+    "captions": {
+      "max_chars_per_line": 32,
+      "max_lines_per_cue": 2,
+      "target_chars_per_sec": 17.0,
+      "min_cue_duration_sec": 0.35,
+      "max_cue_duration_sec": 6.0,
+      "overlap_epsilon_sec": 0.001,
+      "font_name": "DejaVu Sans",
+      "font_size_height_ratio": 0.042,
+      "min_font_size_px": 12,
+      "outline_px": 2,
+      "shadow_px": 1,
+      "primary_colour_ass": "&H00FFFFFF",
+      "secondary_colour_ass": "&H0000FFFF",
+      "outline_colour_ass": "&H00101010",
+      "back_colour_ass": "&H80000000",
+      "ass_alignment_bottom_center": 2,
+      "ass_border_style": 1,
+      "ass_scale_percent": 100,
+      "ass_bold_flag": 0,
+      "ass_italic_flag": 0,
+      "srt_hour_digits": 2,
+      "srt_minute_digits": 2,
+      "srt_second_digits": 2,
+      "srt_ms_digits": 3,
+      "ass_cs_digits": 2
+    },
+    "reframe": {
+      "split_half_count": 2,
+      "min_dimension_px": 64,
+      "max_dimension_px": 7680,
+      "pad_color": "black",
+      "scale_flags": "lanczos",
+      "sar_value": 1,
+      "boxblur_chroma_radius": 8,
+      "boxblur_chroma_power": 1,
+      "foreground_fit_ratio": 0.94,
+      "safe_zone_epsilon": 0.001
+    },
+    "ffmpeg": {
+      "video_codec": "libx264",
+      "audio_codec": "aac",
+      "pixel_format": "yuv420p",
+      "container_format": "mp4",
+      "video_estimate_overhead_ratio": 1.35,
+      "estimated_video_bppf": 0.12,
+      "disk_safety_multiplier": 3.0,
+      "hash_chunk_bytes": 65536,
+      "subtitle_filter_name": "ass",
+      "loudnorm_measured_fallback_lra": 11.0,
+      "loudnorm_linear_flag": "true",
+      "ffprobe_timeout_sec": 30,
+      "png_signature_hex": "89504e470d0a1a0a",
+      "contact_sheet_thumb_width_px": 180,
+      "contact_sheet_padding_px": 4,
+      "contact_sheet_margin_px": 4,
+      "contact_sheet_edge_inset_ratio": 0.08,
+      "fps_tolerance": 0.05,
+      "duration_tolerance_sec": 0.25,
+      "sample_rate_tolerance_hz": 0,
+      "gop_seconds_multiplier": 2
+    },
+    "rights": {
+      "allowed_statuses": ["approved"],
+      "forbidden_license_tokens": [
+        "unknown",
+        "unlicensed",
+        "all_rights_reserved_no_permission",
+        "none",
+        "pending",
+        "denied"
+      ],
+      "forbidden_bypass_keys": [
+        "skip_rights_check",
+        "skip_rights",
+        "ignore_rights",
+        "bypass_rights",
+        "force_bypass",
+        "disable_rights_gate"
+      ]
+    },
+    "governance": {
+      "forbidden_brand_tokens": [
+        "youtube",
+        "tiktok",
+        "instagram",
+        "snapchat",
+        "twitter",
+        "facebook",
+        "linkedin",
+        "reddit",
+        "twitch",
+        "vimeo",
+        "pinterest",
+        "spotify",
+        "soundcloud",
+        "reels",
+        "shorts"
+      ],
+      "forbidden_domain_tokens": [
+        "real_estate",
+        "realestate",
+        "healthcare",
+        "fintech",
+        "ecommerce",
+        "mortgage",
+        "hospitality",
+        "parcel_permits"
+      ]
+    }
+  }
+}

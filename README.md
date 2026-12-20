@@ -11,8 +11,9 @@ Rights-gated, grid-configured, deterministic local FFmpeg media remix pipeline b
 - **Aspect Reframe Planner (`reframe.py`)**: Supports `crop_center`, `blurred_pad_card`, and `split_stack` with safe-zone margin validation.
 - **Cutaway Splice (`broll_splice.py`)**: Enforces timeline bounds, duration ranges, minimum gap, and non-overlap invariants for overlay cutaways.
 - **Captions (`captions.py`)**: Generates SRT and ASS files anchored inside a dedicated non-overlapping caption band, including a deterministic character-timing fallback.
-- **Deterministic Composer (`composer.py`)**: Emits complete FFmpeg argv and filtergraph previews (`--dry-run`), guards target directories against low free disk space, and optionally executes two-pass EBU R128 loudness normalization.
-- **QC Gate (`qc_gate.py`)**: Verifies output streams via `ffprobe`, measures EBU R128 loudness and true peak, renders a PNG contact sheet, and always emits `approval_required_before_post: true`.
+- **Deterministic Composer (`composer.py`)**: Emits complete FFmpeg argv and filtergraph previews (`--dry-run`), supports grid-configured `seek_mode` (`accurate` default using filtergraph `trim`/`setpts`/`atrim`/`asetpts` vs `fast_keyframe` input `-ss`/`-t`), guards target directories against low free disk space, and optionally executes two-pass EBU R128 loudness normalization.
+- **QC Gate (`qc_gate.py`)**: Verifies output streams via `ffprobe`, enforces per-stream A/V duration consistency (`|video_dur - audio_dur| <= av_sync_tolerance_sec`), measures EBU R128 loudness and true peak, renders a PNG contact sheet, and always emits `approval_required_before_post: true`.
+- **Environment Doctor (`doctor.py`)**: Checks local `ffmpeg`/`ffprobe` binary availability, required encoders and filters (`libx264`, `loudnorm`, `ebur128`, `boxblur`), and optional subtitle filters (`ass`, `subtitles`) with graceful warnings.
 - **Credits Bundle (`credits_builder.py`)**: Writes `ATTRIBUTION.txt`, `<stem>.chapters.txt`, and `<stem>.receipt.json` with SHA-256 digests.
 
 ## Requirements
@@ -40,7 +41,14 @@ PYTHONPATH=src python3 -m media_remix_pipeline render --manifest project.json --
 
 # Run standalone QC on an existing render
 PYTHONPATH=src python3 -m media_remix_pipeline qc --input out.mp4 --profile portrait_short_9x16 --contact-sheet sheet.png
+
+# Inspect local FFmpeg/FFprobe binaries, required encoders, and filters
+PYTHONPATH=src python3 -m media_remix_pipeline doctor
 ```
+
+## Changelog Highlights
+
+- **v0.2.0**: Added `seek_mode` grid axis (`accurate` filtergraph trim/atrim default vs `fast_keyframe` input seeking), per-stream A/V duration sync gate (`av_sync_tolerance_sec` in `config/remix_grid.json`), and structured JSON `doctor` CLI subcommand.
 
 ## Delivery Profiles
 

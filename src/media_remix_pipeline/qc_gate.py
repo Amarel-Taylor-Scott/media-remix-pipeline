@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 import re
 import subprocess
@@ -25,6 +26,54 @@ def _parse_frame_rate(raw_rate: str) -> float:
         den = float(parts[1])
         return num / den if den > 0.0 else 0.0
     return float(cleaned)
+
+
+def _parse_duration_tag(raw_value: str, config: RemixConfig) -> float | None:
+    cleaned = raw_value.strip()
+    if not cleaned or cleaned.upper() == "N/A":
+        return None
+    parts = cleaned.split(":")
+    multipliers = (
+        1.0,
+        float(config.math["seconds_per_minute"]),
+        float(config.math["seconds_per_hour"]),
+    )
+    if len(parts) > len(multipliers):
+        return None
+    total = 0.0
+    try:
+        for token, factor in zip(reversed(parts), multipliers):
+            val = float(token)
+            if not math.isfinite(val) or val < 0.0:
+                return None
+            total += val * factor
+    except ValueError:
+        return None
+    return total if math.isfinite(total) else None
+
+
+def _extract_stream_duration_sec(stream: dict[str, Any] | None, config: RemixConfig) -> float | None:
+    if stream is None:
+        return None
+    raw = stream.get("duration")
+    if raw is not None:
+        cleaned = str(raw).strip()
+        if cleaned and cleaned.upper() != "N/A":
+            try:
+                val = float(cleaned)
+                if math.isfinite(val) and val >= 0.0:
+                    return val
+            except ValueError:
+                pass
+    tags = stream.get("tags")
+    if isinstance(tags, dict):
+        for key in ("DURATION", "duration"):
+            tag_val = tags.get(key)
+            if tag_val is not None:
+                parsed = _parse_duration_tag(str(tag_val), config)
+                if parsed is not None:
+                    return parsed
+    return None
 
 
 def probe_media(media_path: str | Path, config: RemixConfig) -> dict[str, Any]:
@@ -266,9 +315,41 @@ def run_qc(
             }
         )
 
+    precision = int(config.math["decimal_precision"])
+    video_duration_sec = _extract_stream_duration_sec(video_stream, config)
+    audio_duration_sec = _extract_stream_duration_sec(audio_stream, config)
+    av_duration_delta_sec: float | None = None
+
     loudness: dict[str, Any] | None = None
     if require_audio:
         _check_audio_stream(audio_stream, config, checks)
+        if video_stream is not None and audio_stream is not None:
+            av_sync_tol = float(config.ffmpeg["av_sync_tolerance_sec"])
+            if video_duration_sec is None or audio_duration_sec is None:
+                checks.append(
+                    {
+                        "check": "av_stream_duration_sync",
+                        "passed": False,
+                        "detail": (
+                            f"Missing stream duration: video={video_duration_sec} "
+                            f"audio={audio_duration_sec} tol={av_sync_tol}"
+                        ),
+                    }
+                )
+            else:
+                av_duration_delta_sec = abs(video_duration_sec - audio_duration_sec)
+                checks.append(
+                    {
+                        "check": "av_stream_duration_sync",
+                        "passed": av_duration_delta_sec <= av_sync_tol,
+                        "detail": (
+                            f"video={round(video_duration_sec, precision)} "
+                            f"audio={round(audio_duration_sec, precision)} "
+                            f"delta={round(av_duration_delta_sec, precision)} "
+                            f"tol={av_sync_tol}"
+                        ),
+                    }
+                )
         if audio_stream is not None:
             loudness = measure_ebur128(media_path, config)
             i_lufs = loudness["integrated_lufs"]
@@ -316,7 +397,10 @@ def run_qc(
         "passed": all_passed,
         "media_path": str(Path(media_path).resolve()),
         "profile_id": profile.profile_id,
-        "duration_sec": round(duration_sec, int(config.math["decimal_precision"])),
+        "duration_sec": round(duration_sec, precision),
+        "video_duration_sec": round(video_duration_sec, precision) if video_duration_sec is not None else None,
+        "audio_duration_sec": round(audio_duration_sec, precision) if audio_duration_sec is not None else None,
+        "av_duration_delta_sec": round(av_duration_delta_sec, precision) if av_duration_delta_sec is not None else None,
         "checks": checks,
         "loudness": loudness,
         "contact_sheet_path": contact_sheet_info["path"] if contact_sheet_info else None,

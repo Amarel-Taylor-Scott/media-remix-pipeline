@@ -1,4 +1,4 @@
-"""CLI exposing plan, rights-check, beats, render, and qc subcommands."""
+"""CLI exposing plan, rights-check, beats, render, qc, and doctor subcommands."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from .broll_splice import validate_and_plan_cutaways
 from .captions import generate_char_timed_segments, validate_caption_segments
 from .composer import ComposeError, render_remix
 from .credits_builder import write_credits_bundle
+from .doctor import run_doctor
 from .grid_runtime import GridConfigError, load_config
 from .manifest import ManifestError, build_timeline_plan, load_manifest, validate_manifest
 from .qc_gate import QCGateError, run_qc
@@ -184,6 +185,13 @@ def _cmd_qc(args: argparse.Namespace) -> int:
     return 0 if report["passed"] else 1
 
 
+def _cmd_doctor(args: argparse.Namespace) -> int:
+    config = load_config(args.config_dir)
+    report = run_doctor(config)
+    _emit_json(report, args.output)
+    return 0 if report["ok"] else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build argument parser for media-remix-pipeline CLI."""
     parser = argparse.ArgumentParser(
@@ -234,6 +242,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_qc.add_argument("--config-dir", default=None)
     p_qc.add_argument("--output", default=None)
     p_qc.set_defaults(func=_cmd_qc)
+
+    p_doctor = sub.add_parser(
+        "doctor",
+        help="Check ffmpeg/ffprobe binaries, required encoders, and filters.",
+    )
+    p_doctor.add_argument("--config-dir", default=None)
+    p_doctor.add_argument("--output", default=None)
+    p_doctor.set_defaults(func=_cmd_doctor)
 
     return parser
 

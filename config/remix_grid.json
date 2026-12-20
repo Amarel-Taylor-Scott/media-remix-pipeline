@@ -54,6 +54,11 @@
       "choices": ["ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow"],
       "default": "veryfast"
     },
+    "seek_mode": {
+      "kind": "choice",
+      "choices": ["accurate", "fast_keyframe"],
+      "default": "accurate"
+    },
     "loudnorm_mode": {
       "kind": "choice",
       "choices": ["two_pass", "single_pass"],
@@ -126,6 +131,7 @@
         "beat_min_gap_sec": 0.25,
         "beat_snap_tolerance_sec": 0.18,
         "video_preset": "veryfast",
+        "seek_mode": "accurate",
         "loudnorm_mode": "two_pass",
         "blur_luma_radius": 20,
         "blur_luma_power": 2,
@@ -147,6 +153,7 @@
         "beat_min_gap_sec": 0.28,
         "beat_snap_tolerance_sec": 0.2,
         "video_preset": "ultrafast",
+        "seek_mode": "fast_keyframe",
         "loudnorm_mode": "single_pass",
         "blur_luma_radius": 12,
         "blur_luma_power": 1,
@@ -278,8 +285,13 @@
       "contact_sheet_edge_inset_ratio": 0.08,
       "fps_tolerance": 0.05,
       "duration_tolerance_sec": 0.25,
+      "av_sync_tolerance_sec": 0.08,
       "sample_rate_tolerance_hz": 0,
-      "gop_seconds_multiplier": 2
+      "gop_seconds_multiplier": 2,
+      "doctor_required_binaries": ["ffmpeg", "ffprobe"],
+      "doctor_required_encoders": ["libx264"],
+      "doctor_required_filters": ["loudnorm", "ebur128", "boxblur"],
+      "doctor_optional_filters": ["ass", "subtitles"]
     },
     "rights": {
       "allowed_statuses": ["approved"],

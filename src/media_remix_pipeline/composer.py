@@ -233,12 +233,32 @@ def _build_graph_and_inputs(
     two_inputs = int(config.math["even_divisor"])
     dropout_t = float(config.audio["dropout_transition_sec"])
     fade_default = float(config.math["audio_fade_default_sec"])
+    seek_mode = str(config.cell_values["seek_mode"])
+    if seek_mode not in ("accurate", "fast_keyframe"):
+        raise ComposeError(f"Unsupported seek_mode {seek_mode!r}.")
 
     primary_v_labels: list[str] = []
     primary_a_labels: list[str] = []
     for idx, clip in enumerate(clips):
+        in_sec = round(clip.in_sec, precision)
+        out_sec = round(clip.out_sec, precision)
         dur = round(clip.duration_sec, precision)
-        input_args.extend(["-ss", str(round(clip.in_sec, precision)), "-t", str(dur), "-i", clip.path])
+        if seek_mode == "accurate":
+            input_args.extend(["-i", clip.path])
+            v_input_label = f"pv{idx}t"
+            if not audio_only_measure:
+                filter_parts.append(
+                    f"[{idx}:v]trim=start={in_sec}:end={out_sec},setpts=PTS-STARTPTS,"
+                    f"fps=fps={profile.fps}[{v_input_label}]"
+                )
+        else:
+            input_args.extend(["-ss", str(in_sec), "-t", str(dur), "-i", clip.path])
+            v_input_label = f"pv{idx}t"
+            if not audio_only_measure:
+                filter_parts.append(
+                    f"[{idx}:v]fps=fps={profile.fps},setpts=PTS-STARTPTS[{v_input_label}]"
+                )
+
         if not audio_only_measure:
             mode = clip.reframe_mode or manifest.reframe_mode or profile.default_reframe_mode
             rf_out = f"pv{idx}r"
@@ -246,7 +266,7 @@ def _build_graph_and_inputs(
                 mode=mode,
                 profile=profile,
                 config=config,
-                input_label=f"{idx}:v",
+                input_label=v_input_label,
                 output_label=rf_out,
                 focus_x_ratio=clip.focus_x_ratio,
                 focus_y_ratio=clip.focus_y_ratio,
@@ -255,17 +275,23 @@ def _build_graph_and_inputs(
             filter_parts.append(rf_res["filter"])
             v_final = f"pv{idx}f"
             filter_parts.append(
-                f"[{rf_out}]fps=fps={profile.fps},setpts=PTS-STARTPTS,"
-                f"format={profile.pix_fmt},setsar={sar}[{v_final}]"
+                f"[{rf_out}]setpts=PTS-STARTPTS,format={profile.pix_fmt},setsar={sar}[{v_final}]"
             )
             primary_v_labels.append(v_final)
 
         a_final = f"pa{idx}f"
         if clip_audio_flags[idx]:
-            filter_parts.append(
-                f"[{idx}:a]aresample={sr},aformat=sample_fmts=fltp:channel_layouts={layout},"
-                f"volume={clip.gain_db}dB,atrim=0:{dur},asetpts=PTS-STARTPTS[{a_final}]"
-            )
+            if seek_mode == "accurate":
+                filter_parts.append(
+                    f"[{idx}:a]atrim=start={in_sec}:end={out_sec},asetpts=PTS-STARTPTS,"
+                    f"aresample={sr},aformat=sample_fmts=fltp:channel_layouts={layout},"
+                    f"volume={clip.gain_db}dB[{a_final}]"
+                )
+            else:
+                filter_parts.append(
+                    f"[{idx}:a]aresample={sr},aformat=sample_fmts=fltp:channel_layouts={layout},"
+                    f"volume={clip.gain_db}dB,atrim=0:{dur},asetpts=PTS-STARTPTS[{a_final}]"
+                )
         else:
             filter_parts.append(
                 f"anullsrc=channel_layout={layout}:sample_rate={sr},"
@@ -293,23 +319,35 @@ def _build_graph_and_inputs(
 
     if not audio_only_measure:
         for cw_idx, cw in enumerate(cutaway_plan):
-            input_args.extend(
-                [
-                    "-ss",
-                    str(cw.source_in_sec),
-                    "-t",
-                    str(cw.duration_sec),
-                    "-i",
-                    cw.path,
-                ]
-            )
+            if seek_mode == "accurate":
+                input_args.extend(["-i", cw.path])
+                cw_input_label = f"cw{cw_idx}in"
+                filter_parts.append(
+                    f"[{input_cursor}:v]trim=start={cw.source_in_sec}:end={cw.source_out_sec},"
+                    f"setpts=PTS-STARTPTS,fps=fps={profile.fps}[{cw_input_label}]"
+                )
+            else:
+                input_args.extend(
+                    [
+                        "-ss",
+                        str(cw.source_in_sec),
+                        "-t",
+                        str(cw.duration_sec),
+                        "-i",
+                        cw.path,
+                    ]
+                )
+                cw_input_label = f"cw{cw_idx}in"
+                filter_parts.append(
+                    f"[{input_cursor}:v]fps=fps={profile.fps},setpts=PTS-STARTPTS[{cw_input_label}]"
+                )
             mode = cw.reframe_mode or manifest.reframe_mode or profile.default_reframe_mode
             cw_rf = f"cw{cw_idx}r"
             rf_res = build_reframe_filter(
                 mode=mode,
                 profile=profile,
                 config=config,
-                input_label=f"{input_cursor}:v",
+                input_label=cw_input_label,
                 output_label=cw_rf,
                 stream_tag=f"c{cw_idx}",
             )
@@ -317,8 +355,7 @@ def _build_graph_and_inputs(
             cw_timed = f"cw{cw_idx}t"
             ov_out = f"ov{cw_idx}"
             filter_parts.append(
-                f"[{cw_rf}]fps=fps={profile.fps},"
-                f"setpts=PTS-STARTPTS+{cw.target_start_sec}/TB,"
+                f"[{cw_rf}]setpts=PTS-STARTPTS+{cw.target_start_sec}/TB,"
                 f"format={profile.pix_fmt}[{cw_timed}]"
             )
             filter_parts.append(
@@ -343,24 +380,35 @@ def _build_graph_and_inputs(
         )
         fade_sec = min(fade_default, bed_dur * float(config.math["half"]))
         fade_out_st = max(0.0, round(bed_dur - fade_sec, precision))
+        bed_in = round(audio_bed.in_sec, precision)
+        bed_end = round(audio_bed.in_sec + primary_duration_sec, precision)
         if audio_bed.duration_sec < primary_duration_sec:
             input_args.extend(["-stream_loop", "-1"])
-        input_args.extend(
-            [
-                "-ss",
-                str(round(audio_bed.in_sec, precision)),
-                "-t",
-                str(bed_dur),
-                "-i",
-                audio_bed.path,
-            ]
-        )
-        filter_parts.append(
-            f"[{input_cursor}:a]aresample={sr},aformat=sample_fmts=fltp:channel_layouts={layout},"
-            f"volume={bed_gain}dB,atrim=0:{bed_dur},"
-            f"afade=t=in:st=0:d={fade_sec},afade=t=out:st={fade_out_st}:d={fade_sec},"
-            f"asetpts=PTS-STARTPTS[bed_a]"
-        )
+        if seek_mode == "accurate":
+            input_args.extend(["-i", audio_bed.path])
+            filter_parts.append(
+                f"[{input_cursor}:a]atrim=start={bed_in}:end={bed_end},asetpts=PTS-STARTPTS,"
+                f"aresample={sr},aformat=sample_fmts=fltp:channel_layouts={layout},"
+                f"volume={bed_gain}dB,"
+                f"afade=t=in:st=0:d={fade_sec},afade=t=out:st={fade_out_st}:d={fade_sec}[bed_a]"
+            )
+        else:
+            input_args.extend(
+                [
+                    "-ss",
+                    str(bed_in),
+                    "-t",
+                    str(bed_dur),
+                    "-i",
+                    audio_bed.path,
+                ]
+            )
+            filter_parts.append(
+                f"[{input_cursor}:a]aresample={sr},aformat=sample_fmts=fltp:channel_layouts={layout},"
+                f"volume={bed_gain}dB,atrim=0:{bed_dur},"
+                f"afade=t=in:st=0:d={fade_sec},afade=t=out:st={fade_out_st}:d={fade_sec},"
+                f"asetpts=PTS-STARTPTS[bed_a]"
+            )
         filter_parts.append(
             f"[{curr_a}][bed_a]amix=inputs={two_inputs}:duration=first:"
             f"dropout_transition={dropout_t}:normalize=0[a_mix]"
@@ -567,6 +615,7 @@ def build_ffmpeg_plan(
         "disk_guard": disk_result.to_dict(),
         "rights_report": rights_report.to_dict(),
         "beat_summary": beat_summary,
+        "seek_mode": str(config.cell_values["seek_mode"]),
         "loudnorm_mode": str(config.cell_values["loudnorm_mode"]),
         "loudnorm_measured": measured_loudnorm,
         "approval_required_before_post": True,

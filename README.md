@@ -15,6 +15,7 @@ Rights-gated, grid-configured, deterministic local FFmpeg media remix pipeline b
 - **QC Gate (`qc_gate.py`)**: Verifies output streams via `ffprobe`, enforces per-stream A/V duration consistency (`|video_dur - audio_dur| <= av_sync_tolerance_sec`), measures EBU R128 loudness and true peak, renders a PNG contact sheet, and always emits `approval_required_before_post: true`.
 - **Environment Doctor (`doctor.py`)**: Checks local `ffmpeg`/`ffprobe` binary availability, required encoders and filters (`libx264`, `loudnorm`, `ebur128`, `boxblur`), and optional subtitle filters (`ass`, `subtitles`) with graceful warnings.
 - **Credits Bundle (`credits_builder.py`)**: Writes `ATTRIBUTION.txt`, `<stem>.chapters.txt`, and `<stem>.receipt.json` with SHA-256 digests.
+- **OpenTimelineIO and CMX 3600 EDL Exporter (`otio_export.py`, `config/otio_export_grid.json`)**: Exports pure-stdlib OpenTimelineIO `Timeline.1` JSON timelines (`V1_Primary`, `V2_Cutaways`, `A1_Bed`, chapter/caption markers) and validated non-drop-frame CMX 3600 `.edl` edit lists behind the fail-closed rights gate.
 
 ## Requirements
 
@@ -44,6 +45,9 @@ PYTHONPATH=src python3 -m media_remix_pipeline qc --input out.mp4 --profile port
 
 # Inspect local FFmpeg/FFprobe binaries, required encoders, and filters
 PYTHONPATH=src python3 -m media_remix_pipeline doctor
+
+# Export a rights-gated OpenTimelineIO (.otio) timeline and CMX 3600 EDL
+PYTHONPATH=src python3 -m media_remix_pipeline export-otio --manifest project.json --output timeline.otio --edl-out timeline.edl
 ```
 
 ## Changelog Highlights

@@ -16,6 +16,7 @@ from .credits_builder import write_credits_bundle
 from .doctor import run_doctor
 from .grid_runtime import GridConfigError, load_config
 from .manifest import ManifestError, build_timeline_plan, load_manifest, validate_manifest
+from .otio_export import export_otio_and_edl
 from .qc_gate import QCGateError, run_qc
 from .rights_gate import RightsGateError, evaluate_rights
 
@@ -192,6 +193,21 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
     return 0 if report["ok"] else 1
 
 
+def _cmd_export_otio(args: argparse.Namespace) -> int:
+    manifest = load_manifest(args.manifest)
+    config = load_config(args.config_dir, cell_id=manifest.grid_cell_id)
+    receipt = export_otio_and_edl(
+        manifest=manifest,
+        config=config,
+        otio_output_path=args.output,
+        edl_output_path=args.edl_out,
+        profile_override=args.profile,
+        otio_grid_path=args.otio_grid,
+    )
+    _emit_json(receipt, args.receipt)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build argument parser for media-remix-pipeline CLI."""
     parser = argparse.ArgumentParser(
@@ -250,6 +266,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_doctor.add_argument("--config-dir", default=None)
     p_doctor.add_argument("--output", default=None)
     p_doctor.set_defaults(func=_cmd_doctor)
+
+    p_otio = sub.add_parser(
+        "export-otio",
+        help="Export a rights-gated OpenTimelineIO (.otio) timeline and optional CMX 3600 EDL.",
+    )
+    p_otio.add_argument("--manifest", required=True)
+    p_otio.add_argument("--output", required=True, help="Destination .otio JSON path")
+    p_otio.add_argument("--edl-out", default=None, help="Optional destination .edl path")
+    p_otio.add_argument("--profile", default=None)
+    p_otio.add_argument("--config-dir", default=None)
+    p_otio.add_argument("--otio-grid", default=None)
+    p_otio.add_argument("--receipt", default=None)
+    p_otio.set_defaults(func=_cmd_export_otio)
 
     return parser
 

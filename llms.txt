@@ -1,0 +1,36 @@
+# media-remix-pipeline
+
+> Rights-gated, grid-configured, deterministic local FFmpeg remix pipeline (beat sync, 16:9->9:16 reframe, safe caption band, EBU R128 QC, attribution). Rights-gated, grid-configured, deterministic local FFmpeg media remix pipeline built with pure Python 3.10+ stdlib.
+
+## Start here
+
+- [README](https://github.com/Amarel-Taylor-Scott/media-remix-pipeline/blob/main/README.md): what it is and how to use it
+
+## On the front page
+
+- [Key Properties](https://github.com/Amarel-Taylor-Scott/media-remix-pipeline/blob/main/README.md#key-properties): Configuration Settings Grid (config/remix_grid.json + config/platform_profiles.json): Every dimension, aspect ratio, frame rate, LUFS target, true-peak ceiling, tolerance, CRF,
+- [Requirements](https://github.com/Amarel-Taylor-Scott/media-remix-pipeline/blob/main/README.md#requirements): Python 3.10+; Local ffmpeg and ffprobe on PATH.
+- [Changelog Highlights](https://github.com/Amarel-Taylor-Scott/media-remix-pipeline/blob/main/README.md#changelog-highlights): v0.2.0: Added seek_mode grid axis (accurate filtergraph trim/atrim default vs fast_keyframe input seeking), per-stream A/V duration sync gate (av_sync_tolerance_sec in
+- [Delivery Profiles](https://github.com/Amarel-Taylor-Scott/media-remix-pipeline/blob/main/README.md#delivery-profiles): portrait_short_9x16 (1080x1920, 30 fps); portrait_feed_4x5 (1080x1350, 30 fps); square_feed_1x1 (1080x1080, 30 fps); landscape_standard_16x9 (1920x1080, 30 fps);
+
+## Parts
+
+- [media-remix-pipeline](https://github.com/Amarel-Taylor-Scott/media-remix-pipeline/blob/main/SKILL.md): Rights-gated, grid-configured, deterministic local FFmpeg media remix pipeline for beat syncing, reframing, cutaway splicing, captions, loudness normalization, and QC.
+- [src/media_remix_pipeline/__init__.py](https://github.com/Amarel-Taylor-Scott/media-remix-pipeline/blob/main/src/media_remix_pipeline/__init__.py): Rights-gated, grid-configured local FFmpeg media remix pipeline. File src/media_remix_pipeline/__init__.py.
+- [beat_sync.py](https://github.com/Amarel-Taylor-Scott/media-remix-pipeline/blob/main/src/media_remix_pipeline/beat_sync.py): FFmpeg PCM decode energy/onset detector and monotonic cut-time snapper. File src/media_remix_pipeline/beat_sync.py.
+- [broll_splice.py](https://github.com/Amarel-Taylor-Scott/media-remix-pipeline/blob/main/src/media_remix_pipeline/broll_splice.py): Cutaway overlay planner with overlap, bounds, and duration invariants. File src/media_remix_pipeline/broll_splice.py.
+- [captions.py](https://github.com/Amarel-Taylor-Scott/media-remix-pipeline/blob/main/src/media_remix_pipeline/captions.py): SRT and ASS caption generators constrained to a non-overlapping caption band. File src/media_remix_pipeline/captions.py.
+- [cli.py](https://github.com/Amarel-Taylor-Scott/media-remix-pipeline/blob/main/src/media_remix_pipeline/cli.py): CLI exposing plan, rights-check, beats, render, qc, and doctor subcommands. File src/media_remix_pipeline/cli.py.
+- [composer.py](https://github.com/Amarel-Taylor-Scott/media-remix-pipeline/blob/main/src/media_remix_pipeline/composer.py): Deterministic FFmpeg filtergraph builder, disk-space guard, and render runner. File src/media_remix_pipeline/composer.py.
+- [credits_builder.py](https://github.com/Amarel-Taylor-Scott/media-remix-pipeline/blob/main/src/media_remix_pipeline/credits_builder.py): Attribution file, chapters sidecar, and SHA-256 build receipt generator. File src/media_remix_pipeline/credits_builder.py.
+
+## Data and settings
+
+- [otio_export_grid.json](https://github.com/Amarel-Taylor-Scott/media-remix-pipeline/blob/main/config/otio_export_grid.json): Settings file config/otio_export_grid.json of media-remix-pipeline. Fields: schema_id, generation, export_constants.
+- [platform_profiles.json](https://github.com/Amarel-Taylor-Scott/media-remix-pipeline/blob/main/config/platform_profiles.json): Settings file config/platform_profiles.json of media-remix-pipeline. Fields: schema_id, default_profile_id, profiles.
+- [remix_grid.json](https://github.com/Amarel-Taylor-Scott/media-remix-pipeline/blob/main/config/remix_grid.json): Settings file config/remix_grid.json of media-remix-pipeline. Fields: schema_id, generation, active_cell_id, lifecycle_order, axes, constraints, cells, ledger, primitives.
+
+## As data
+
+- [graph/items.jsonl](https://github.com/Amarel-Taylor-Scott/media-remix-pipeline/blob/main/graph/items.jsonl): everything above, one JSON object a line
+- [graph/connections.jsonl](https://github.com/Amarel-Taylor-Scott/media-remix-pipeline/blob/main/graph/connections.jsonl): what belongs to what
